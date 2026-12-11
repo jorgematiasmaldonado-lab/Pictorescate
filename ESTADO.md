@@ -14,6 +14,8 @@ App de comunicación con pictogramas entre rescatistas y pacientes con dificulta
 **93 %** · **Fase 3 — Activación por código y estadísticas.**
 
 ## Último trabajo hecho
+- Protección contra inyección de código: política de seguridad de contenido en la app y en el panel.
+- El código pasó a archivos aparte, app.js y admin.js; las funciones no cambiaron.
 - Nueva función: el paciente anota el número de un familiar y el rescatista lo llama, le escribe por WhatsApp o le manda un mensaje.
 - El número queda solo en el celular; nunca se envía a internet.
 - La app pide un código por cuartel la primera vez que se abre.
