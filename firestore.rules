@@ -1,0 +1,63 @@
+rules_version = '2';
+// Reglas de seguridad de PictoRescate.
+// - La app (usuario anónimo) solo puede: consultar un código puntual, activar su celular y enviar sus contadores de uso.
+// - Nadie puede leer las estadísticas salvo los administradores (colección "admins", creada a mano en la consola).
+// - Nunca se guardan datos de pacientes ni de las conversaciones.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logueado() { return request.auth != null; }
+    function esAdmin() {
+      return logueado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function ruta(col, id) { return /databases/$(database)/documents/$(col)/$(id); }
+
+    // Administradores: cada uno solo puede comprobar si él mismo lo es.
+    match /admins/{uid} {
+      allow get: if logueado() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // Códigos por cuartel: { cuartel, activo, max, usados, creado }
+    match /codigos/{codigo} {
+      allow get: if logueado();
+      allow list, create, delete: if esAdmin();
+      allow update: if esAdmin() || (
+        logueado()
+        && resource.data.activo == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usados'])
+        && request.resource.data.usados == resource.data.usados + 1
+        && request.resource.data.usados <= resource.data.max
+        && !exists(ruta('activaciones', request.auth.uid))
+        && getAfter(ruta('activaciones', request.auth.uid)).data.codigo == codigo
+      );
+    }
+
+    // Una activación por celular: { codigo, cuartel, fecha, plataforma }
+    match /activaciones/{uid} {
+      allow get: if esAdmin() || (logueado() && request.auth.uid == uid);
+      allow list, update, delete: if esAdmin();
+      allow create: if logueado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['codigo', 'cuartel', 'fecha', 'plataforma'])
+        && request.resource.data.codigo is string
+        && request.resource.data.fecha == request.time
+        && getAfter(ruta('codigos', request.resource.data.codigo)).data.usados
+           == get(ruta('codigos', request.resource.data.codigo)).data.usados + 1;
+    }
+
+    // Contador de uso por celular y por día: { uid, codigo, dia, aperturas, herramientas, plataforma, actualizado }
+    match /uso/{id} {
+      allow read, delete: if esAdmin();
+      allow create, update: if logueado()
+        && request.resource.data.keys().hasOnly(['uid', 'codigo', 'dia', 'aperturas', 'herramientas', 'plataforma', 'actualizado'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.dia is string && request.resource.data.dia.size() == 10
+        && id == request.auth.uid + '_' + request.resource.data.dia
+        && request.resource.data.aperturas is int
+        && request.resource.data.aperturas >= 0 && request.resource.data.aperturas < 5000
+        && request.resource.data.herramientas is map
+        && request.resource.data.herramientas.size() <= 12
+        && request.resource.data.actualizado == request.time;
+    }
+  }
+}

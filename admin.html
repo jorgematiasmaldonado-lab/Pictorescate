@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1326">
+<link rel="icon" href="icon-192.png">
+<title>PictoRescate · Panel</title>
+<style>
+/* Panel de administración de PictoRescate · JMM Gestiones & Tecnología */
+:root{--bg:#0b1326;--panel:#13203d;--line:#24345a;--ink:#f1f5f9;--mute:#94a3b8;--cy:#22d3ee;--red:#ef4444;--ok:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+header .b{display:flex;align-items:center;gap:10px}
+header img{width:40px;height:40px;border-radius:10px}
+header h1{font-size:1.1rem;font-weight:800}
+header small{display:block;color:var(--mute);font-size:.75rem}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.btn{border:0;border-radius:12px;background:var(--cy);color:#0b1326;font-weight:800;padding:0 16px;min-height:44px}
+.btn.soft{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:.85rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.card h2{font-size:1rem;font-weight:800;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.kpi b{display:block;font-size:2rem;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:.85rem}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{text-align:left;color:var(--mute);font-weight:700;font-size:.78rem;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--cy)}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:800}
+.tag.on{background:rgba(34,197,94,.15);color:#86efac}.tag.off{background:rgba(239,68,68,.15);color:#fca5a5}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:.88rem}
+.bar span{width:110px;flex:none;color:var(--mute)}
+.bar i{display:block;height:16px;border-radius:6px;background:var(--cy)}
+.bar b{font-variant-numeric:tabular-nums}
+.days{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:10px}
+.days div{flex:1;background:var(--cy);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.days div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font-size:.72rem;padding:3px 6px;border-radius:6px;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:.72rem;margin-top:4px}
+form.new{display:grid;grid-template-columns:2fr 1.3fr .7fr auto;gap:8px}
+input{background:#0f1a33;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:0 12px;min-height:44px;font-size:16px;width:100%}
+input:focus,button:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+.msg{color:var(--mute);font-size:.88rem;margin-top:8px;min-height:1.2em}
+.center{text-align:center;padding:60px 20px;max-width:520px;margin:0 auto}
+.center h2{font-size:1.5rem;margin:14px 0 8px}
+.center p{color:var(--mute);line-height:1.5}
+.uid{font-family:ui-monospace,Consolas,monospace;background:#0f1a33;border:1px solid var(--line);border-radius:10px;padding:10px;margin:14px 0;word-break:break-all;color:var(--cy)}
+ol.steps{text-align:left;color:var(--mute);line-height:1.6;padding-left:20px}
+.maxin{width:76px;min-height:36px;text-align:right}
+.scroll{overflow-x:auto}
+.hide{display:none}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}form.new{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="b"><img src="icon-192.png" alt=""><div><h1>PictoRescate · Panel</h1><small>Solo administradores</small></div></div>
+  <div><button class="btn soft sm hide" id="reload">Actualizar</button> <button class="btn soft sm hide" id="logout">Salir</button></div>
+</header>
+
+<div id="vLogin" class="center">
+  <img src="icon-192.png" alt="" style="width:90px;border-radius:20px">
+  <h2>Panel de PictoRescate</h2>
+  <p>Entrá con tu cuenta de Google para ver las activaciones y el uso de la app.</p>
+  <button class="btn" id="login" style="margin-top:18px">Entrar con Google</button>
+  <div class="msg" id="lMsg"></div>
+</div>
+
+<div id="vNoAdmin" class="center hide">
+  <h2>Esta cuenta todavía no es administradora</h2>
+  <p>Para habilitarla, hacé esto una sola vez en la consola de Firebase:</p>
+  <div class="uid" id="myUid"></div>
+  <ol class="steps">
+    <li>Entrá a <b>Firestore Database</b> → <b>Iniciar colección</b>.</li>
+    <li>ID de la colección: <b>admins</b>.</li>
+    <li>ID del documento: pegá el código de arriba.</li>
+    <li>Agregá un campo <b>nombre</b> (texto) con tu nombre y guardá.</li>
+    <li>Volvé acá y tocá <b>Actualizar</b>.</li>
+  </ol>
+  <button class="btn" id="retry" style="margin-top:16px">Actualizar</button>
+</div>
+
+<div id="vPanel" class="wrap hide">
+  <div class="kpis">
+    <div class="kpi"><b id="kAct">–</b><span>Celulares activados</span></div>
+    <div class="kpi"><b id="k7">–</b><span>Activos en los últimos 7 días</span></div>
+    <div class="kpi"><b id="k30">–</b><span>Aperturas en 30 días</span></div>
+    <div class="kpi"><b id="kCod">–</b><span>Códigos activos</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Códigos por cuartel</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Cuartel / institución</th><th>Código</th><th class="n">Celulares</th><th class="n">Límite</th><th class="n">Activos 7 d</th><th class="n">Aperturas 30 d</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="tCod"></tbody>
+    </table></div>
+    <h2 style="margin-top:18px">Crear un código nuevo</h2>
+    <form class="new" id="fNew">
+      <input id="nCuartel" placeholder="Nombre del cuartel o institución" required>
+      <input id="nCodigo" placeholder="CÓDIGO" required style="text-transform:uppercase">
+      <input id="nMax" type="number" min="1" max="1000" value="40" aria-label="Límite de celulares">
+      <button class="btn">Crear</button>
+    </form>
+    <div class="msg" id="nMsg"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Aperturas por día (últimos 30 días)</h2><div class="days" id="gDays"></div><div class="axis"><span id="aFrom"></span><span>hoy</span></div></div>
+    <div class="card"><h2>Herramientas más usadas (30 días)</h2><div id="gTools"></div></div>
+  </div>
+  <div class="card"><h2>Celulares por sistema</h2><div id="gPlat"></div></div>
+  <p style="color:var(--mute);font-size:.8rem;text-align:center;margin:10px 0 30px">La app solo envía números. No hay datos de pacientes ni de las conversaciones.<br>Desarrollado por Maldonado Jorge Matias · JMM Gestiones &amp; Tecnología</p>
+</div>
+
+<script type="module">
+const FBV='13.5.0';
+const base=`https://www.gstatic.com/firebasejs/${FBV}/`;
+const A=await import(base+'firebase-app.js');
+const Au=await import(base+'firebase-auth.js');
+const F=await import(base+'firebase-firestore.js');
+const firebaseConfig = {
+  apiKey: "AIzaSyCh74-hE87II0dtOXJZT9494OQberZWnbM",
+  authDomain: "pictorescate.firebaseapp.com",
+  projectId: "pictorescate",
+  storageBucket: "pictorescate.firebasestorage.app",
+  messagingSenderId: "316816840565",
+  appId: "1:316816840565:web:a9e42f77204715baa0e53c"
+};
+const app=A.initializeApp(firebaseConfig), auth=Au.getAuth(app), db=F.getFirestore(app);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const view=v=>['vLogin','vNoAdmin','vPanel'].forEach(id=>$('#'+id).classList.toggle('hide',id!==v));
+const TOOLS={preguntar:'Preguntar',paciente:'Habla el paciente',pizarra:'Pizarra',subtitulos:'Subtítulos',secuencia:'Primero → Después',dos:'Pantalla para dos',registro:'Registro',ajustes:'Ajustes'};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const back=n=>{const d=new Date(); d.setDate(d.getDate()-n); return ymd(d);};
+
+$('#login').onclick=async()=>{ $('#lMsg').textContent=''; try{ await Au.signInWithPopup(auth,new Au.GoogleAuthProvider()); }catch(e){ $('#lMsg').textContent='No se pudo entrar: '+(e.code||e.message); } };
+$('#logout').onclick=()=>Au.signOut(auth);
+$('#retry').onclick=()=>check(); $('#reload').onclick=()=>load();
+
+Au.onAuthStateChanged(auth,u=>{ ['#logout','#reload'].forEach(s=>$(s).classList.toggle('hide',!u)); if(!u){ view('vLogin'); return; } check(); });
+
+async function check(){
+  const u=auth.currentUser; if(!u) return;
+  let ok=false; try{ ok=(await F.getDoc(F.doc(db,'admins',u.uid))).exists(); }catch(_){}
+  if(!ok){ $('#myUid').textContent=u.uid; view('vNoAdmin'); return; }
+  view('vPanel'); load();
+}
+
+async function load(){
+  const d30=back(29), d7=back(6);
+  const [cs,as,us]=await Promise.all([
+    F.getDocs(F.collection(db,'codigos')),
+    F.getDocs(F.collection(db,'activaciones')),
+    F.getDocs(F.query(F.collection(db,'uso'),F.where('dia','>=',d30)))
+  ]);
+  const cods=cs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.cuartel||'').localeCompare(b.cuartel||''));
+  const acts=as.docs.map(d=>d.data()); const usos=us.docs.map(d=>d.data());
+  const act7=new Set(), per={}, days={}, tools={}, plat={};
+  cods.forEach(c=>per[c.id]={u7:new Set(),ap:0});
+  usos.forEach(x=>{
+    const p=per[x.codigo]||(per[x.codigo]={u7:new Set(),ap:0});
+    p.ap+=x.aperturas||0; days[x.dia]=(days[x.dia]||0)+(x.aperturas||0);
+    if(x.dia>=d7){ act7.add(x.uid); p.u7.add(x.uid); }
+    Object.entries(x.herramientas||{}).forEach(([k,v])=>tools[k]=(tools[k]||0)+(+v||0));
+  });
+  acts.forEach(a=>plat[a.plataforma||'Otro']=(plat[a.plataforma||'Otro']||0)+1);
+  $('#kAct').textContent=acts.length; $('#k7').textContent=act7.size;
+  $('#k30').textContent=Object.values(days).reduce((a,b)=>a+b,0); $('#kCod').textContent=cods.filter(c=>c.activo).length;
+  $('#tCod').innerHTML = cods.length ? cods.map(c=>`<tr>
+    <td>${esc(c.cuartel)}</td><td class="code">${esc(c.id)}</td>
+    <td class="n">${c.usados||0}</td>
+    <td class="n"><input class="maxin" type="number" min="1" value="${+c.max||0}" data-max="${esc(c.id)}"></td>
+    <td class="n">${per[c.id]?per[c.id].u7.size:0}</td><td class="n">${per[c.id]?per[c.id].ap:0}</td>
+    <td><span class="tag ${c.activo?'on':'off'}">${c.activo?'Activo':'Desactivado'}</span></td>
+    <td><button class="btn soft sm" data-tog="${esc(c.id)}" data-on="${c.activo?1:0}">${c.activo?'Desactivar':'Activar'}</button></td></tr>`).join('')
+    : '<tr><td colspan="8" style="color:var(--mute)">Todavía no hay códigos. Creá el primero abajo.</td></tr>';
+  // gráfico por día
+  const arr=[]; for(let i=29;i>=0;i--){ const k=back(i); arr.push([k,days[k]||0]); }
+  const mx=Math.max(1,...arr.map(a=>a[1]));
+  $('#gDays').innerHTML=arr.map(([k,v])=>`<div style="height:${Math.max(1.5,v/mx*100)}%" data-t="${k.slice(8)}/${k.slice(5,7)}: ${v}"></div>`).join('');
+  $('#aFrom').textContent=d30.slice(8)+'/'+d30.slice(5,7);
+  const bars=(obj,names)=>{ const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]); const m=Math.max(1,...e.map(x=>x[1]));
+    return e.length ? e.map(([k,v])=>`<div class="bar"><span>${esc(names?names[k]||k:k)}</span><i style="width:${v/m*60}%"></i><b>${v}</b></div>`).join('') : '<div style="color:var(--mute)">Sin datos todavía.</div>'; };
+  $('#gTools').innerHTML=bars(tools,TOOLS); $('#gPlat').innerHTML=bars(plat);
+}
+
+$('#tCod').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tog]'); if(!b) return; b.disabled=true;
+  try{ await F.updateDoc(F.doc(db,'codigos',b.dataset.tog),{activo:b.dataset.on!=='1'}); await load(); }catch(err){ alert('No se pudo cambiar: '+(err.code||err.message)); b.disabled=false; }
+});
+$('#tCod').addEventListener('change',async e=>{
+  const i=e.target.closest('[data-max]'); if(!i) return; const v=Math.max(1,parseInt(i.value)||1);
+  try{ await F.updateDoc(F.doc(db,'codigos',i.dataset.max),{max:v}); }catch(err){ alert('No se pudo guardar el límite: '+(err.code||err.message)); }
+});
+$('#fNew').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const cuartel=$('#nCuartel').value.trim(); const id=$('#nCodigo').value.toUpperCase().trim().replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'');
+  const max=Math.max(1,parseInt($('#nMax').value)||40);
+  if(id.length<4){ $('#nMsg').textContent='El código tiene que tener al menos 4 letras o números (se permiten guiones).'; return; }
+  const ref=F.doc(db,'codigos',id);
+  try{
+    if((await F.getDoc(ref)).exists()){ $('#nMsg').textContent='Ese código ya existe. Elegí otro.'; return; }
+    await F.setDoc(ref,{cuartel,activo:true,max,usados:0,creado:F.serverTimestamp()});
+    $('#nMsg').textContent=`Código ${id} creado para ${cuartel}.`; e.target.reset(); $('#nMax').value=40; load();
+  }catch(err){ $('#nMsg').textContent='No se pudo crear: '+(err.code||err.message); }
+});
+</script>
+</body>
+</html>

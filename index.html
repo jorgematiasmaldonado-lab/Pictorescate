@@ -195,6 +195,21 @@ body.patient{padding-bottom:0}
 #exitP{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:9;background:rgba(15,23,42,.85);color:#fff;border:0;border-radius:14px;padding:0 16px;min-height:48px;font-weight:800}
 body.patient #exitP{display:block}
 body.patient .wrap{padding-top:66px}
+/* Activación */
+#gate{position:fixed;inset:0;z-index:60;background:#0b1326;color:#f1f5f9;display:none;overflow:auto}
+#gate.on{display:block}
+.gbox{max-width:440px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 22px 30px;text-align:center}
+.gbox img{width:120px;height:120px;display:block;margin:0 auto 12px}
+.gbox h2{font-size:1.7rem;font-weight:900;line-height:1.15}
+.gbox p{color:#9fb0cc;font-size:.98rem;line-height:1.45;margin-top:8px}
+#gCode{width:100%;margin-top:20px;font-size:1.6rem;font-weight:800;text-align:center;letter-spacing:2px;text-transform:uppercase;padding:14px;border-radius:16px;border:3px solid #24345a;background:#0f1a33;color:#fff;min-height:64px}
+#gCode:focus{border-color:#22d3ee;outline:none}
+#gGo{width:100%;margin-top:12px;min-height:60px;font-size:1.15rem}
+#gMsg{min-height:1.4em;margin-top:12px;font-weight:700;color:#fca5a5}
+#gMsg.ok{color:#86efac}#gMsg.info{color:#9fb0cc}
+.gnote{margin-top:22px;padding-top:16px;border-top:1px solid #24345a;font-size:.85rem;color:#9fb0cc;line-height:1.5}
+.gnote a{color:#22d3ee;font-weight:800;text-decoration:none}
+.actinfo{color:var(--mute);font-size:.85rem;text-align:center;margin:-4px 0 14px}
 @media(max-width:360px){.tile{min-height:112px}.tile .ic{font-size:2rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -299,6 +314,7 @@ body.patient .wrap{padding-top:66px}
 <!-- AJUSTES -->
 <section class="view" id="v-set"><div class="wrap">
   <div class="ttl">⚙️ Ajustes</div>
+  <div class="actinfo" id="actInfo"></div>
   <div class="sec"><h3>Idioma del paciente</h3>
     <div class="seg seg3" id="langSeg"><button data-l="es">Español</button><button data-l="en">English</button><button data-l="pt">Português</button></div>
     <div class="help">Los pictogramas y las frases listas se muestran en ese idioma, con el español abajo para vos.</div>
@@ -330,6 +346,16 @@ body.patient .wrap{padding-top:66px}
     <div class="banner" id="duAns" style="margin:0 0 8px"><div>Respondió: <b id="duAnsT"></b></div></div>
   </div>
 </div>
+
+<div id="gate"><div class="gbox">
+  <img id="glogo" alt="">
+  <h2>Activá PictoRescate</h2>
+  <p>Ingresá el código de tu cuartel o institución. Necesitás internet solo esta vez; después funciona sin señal.</p>
+  <input id="gCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de activación">
+  <button class="btn" id="gGo">Activar</button>
+  <div id="gMsg" role="status"></div>
+  <div class="gnote">¿No tenés código? Pedíselo al responsable de tu cuartel o escribí al <a href="https://wa.me/5493541633175">WhatsApp 3541 633175</a>.<br><br>La app no envía datos de los pacientes ni de las conversaciones. Solo cuenta cuántas veces se usa cada herramienta.</div>
+</div></div>
 
 <div id="ov"><div class="ovbox" id="ovbox"></div></div>
 
@@ -641,7 +667,9 @@ $('#cYes').onclick=()=>{ convo=[]; store.set('pr_convo',convo); drawLog(); $('#c
   $('#askOut').innerHTML=''; $('#banner').style.display='none'; $('#empty').style.display='block'; seq={steps:[],at:0}; drawSeq(); go('v-home'); };
 
 /* ===== Navegación ===== */
+const TRK={'v-ask':'preguntar','v-pt':'paciente','v-board':'pizarra','v-subs':'subtitulos','v-seq':'secuencia','dual':'dos','v-log':'registro','v-set':'ajustes'};
 function go(v){
+  if(TRK[v]) track(TRK[v]);
   if(v==='dual'){ duStart(); return; }
   if(v!=='v-subs' && sbOn) sbStop();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
@@ -700,8 +728,94 @@ if('serviceWorker' in navigator && location.protocol==='https:'){ try{
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadSW && !reloaded){ reloaded=true; location.reload(); } });
 }catch(_){} }
 
+/* ===== Activación por código y estadísticas anónimas (Firebase) =====
+   Solo se envían números: activaciones y cuántas veces se abre la app y cada herramienta.
+   Nunca se envía nada de lo que se habla con el paciente. */
+const FBV='13.5.0';
+const firebaseConfig = {
+  apiKey: "AIzaSyCh74-hE87II0dtOXJZT9494OQberZWnbM",
+  authDomain: "pictorescate.firebaseapp.com",
+  projectId: "pictorescate",
+  storageBucket: "pictorescate.firebasestorage.app",
+  messagingSenderId: "316816840565",
+  appId: "1:316816840565:web:a9e42f77204715baa0e53c"
+};
+const PLAT = isIOS ? 'iPhone' : /android/i.test(navigator.userAgent) ? 'Android' : 'Otro';
+let fbp=null;
+function fb(){
+  if(!fbp) fbp=(async()=>{
+    const base=`https://www.gstatic.com/firebasejs/${FBV}/`;
+    const [A,Au,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    const app=A.initializeApp(firebaseConfig); const auth=Au.getAuth(app); const db=F.getFirestore(app);
+    await auth.authStateReady(); if(!auth.currentUser) await Au.signInAnonymously(auth);
+    return {F,auth,db};
+  })().catch(e=>{ fbp=null; throw e; });
+  return fbp;
+}
+function hoy(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function track(h){
+  if(!store.get('pr_act',null)) return;
+  const u=store.get('pr_uso',{}), k=hoy(), e=u[k]||{aperturas:0,herramientas:{}};
+  if(h==='abrir') e.aperturas++; else e.herramientas[h]=(e.herramientas[h]||0)+1;
+  u[k]=e; store.set('pr_uso',u);
+}
+let flushing=false;
+async function flush(){
+  const act=store.get('pr_act',null);
+  if(!act || flushing || !navigator.onLine) return;
+  flushing=true;
+  try{
+    const {F,auth,db}=await fb(); const uid=auth.currentUser.uid; const k=hoy();
+    const u=store.get('pr_uso',{}); const sent=[];
+    for(const dia of Object.keys(u).sort().slice(-14)){
+      const e=u[dia];
+      await F.setDoc(F.doc(db,'uso',uid+'_'+dia),{uid,codigo:act.codigo,dia,aperturas:e.aperturas,herramientas:e.herramientas,plataforma:PLAT,actualizado:F.serverTimestamp()});
+      sent.push(dia);
+    }
+    const cur=store.get('pr_uso',{}); sent.forEach(d=>{ if(d!==k) delete cur[d]; }); store.set('pr_uso',cur);
+  }catch(_){} finally{ flushing=false; }
+}
+function gMsg(t,cls){ const m=$('#gMsg'); m.textContent=t; m.className=cls||''; }
+function actDone(a){
+  store.set('pr_act',{codigo:a.codigo,cuartel:a.cuartel||'',at:Date.now()});
+  gMsg('¡Listo! App activada.','ok');
+  setTimeout(()=>{ $('#gate').classList.remove('on'); showAct(); track('abrir'); flush(); },700);
+}
+function showAct(){ const a=store.get('pr_act',null); $('#actInfo').textContent = a ? `Activada para ${a.cuartel||a.codigo} · código ${a.codigo}` : ''; }
+async function activar(){
+  const code=$('#gCode').value.toUpperCase().trim().replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'');
+  $('#gCode').value=code;
+  if(code.length<4){ gMsg('Revisá el código: tiene que tener al menos 4 letras o números.'); return; }
+  if(!navigator.onLine){ gMsg('Necesitás internet para activar. Después funciona sin señal.'); return; }
+  gMsg('Verificando…','info'); $('#gGo').disabled=true;
+  try{
+    const {F,auth,db}=await fb(); const uid=auth.currentUser.uid;
+    const aRef=F.doc(db,'activaciones',uid); const prev=await F.getDoc(aRef);
+    if(prev.exists()){ const p=prev.data(); actDone({codigo:p.codigo,cuartel:p.cuartel}); return; }
+    const cRef=F.doc(db,'codigos',code); const c=await F.getDoc(cRef);
+    if(!c.exists()){ gMsg('Ese código no existe. Revisalo y probá de nuevo.'); return; }
+    const d=c.data();
+    if(!d.activo){ gMsg('Ese código está desactivado. Consultá con el responsable de tu cuartel.'); return; }
+    if((d.usados||0)>=(d.max||0)){ gMsg('Este código llegó al límite de celulares. Pedí que lo amplíen.'); return; }
+    const b=F.writeBatch(db);
+    b.set(aRef,{codigo:code,cuartel:d.cuartel||'',fecha:F.serverTimestamp(),plataforma:PLAT});
+    b.update(cRef,{usados:F.increment(1)});
+    await b.commit();
+    actDone({codigo:code,cuartel:d.cuartel||''});
+  }catch(e){
+    gMsg(e && e.code==='permission-denied' ? 'No se pudo activar con ese código.' : 'No se pudo conectar. Revisá internet y probá de nuevo.');
+  }finally{ $('#gGo').disabled=false; }
+}
+$('#gGo').onclick=activar;
+$('#gCode').addEventListener('keydown',e=>{ if(e.key==='Enter') activar(); });
+window.addEventListener('online',flush);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flush(); });
+setInterval(flush,120000);
+
 /* ===== Arranque ===== */
-$('#hlogo').src=LOGO.bomb; $('#wlogo').src=LOGO.bomb; $('#dlogo').src=LOGO.jmm;
+$('#hlogo').src=LOGO.bomb; $('#wlogo').src=LOGO.bomb; $('#dlogo').src=LOGO.jmm; $('#glogo').src=LOGO.bomb;
+if(store.get('pr_act',null)){ showAct(); track('abrir'); setTimeout(flush,3000); }
+else { $('#gate').classList.add('on'); }
 applySettings(); drawBoard(); drawSeq(); drawLog();
 let rw; window.addEventListener('resize',()=>{ clearTimeout(rw); rw=setTimeout(drawBoard,150); });
 }
