@@ -138,7 +138,7 @@ const app=A.initializeApp(firebaseConfig), auth=Au.getAuth(app), db=F.getFiresto
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const view=v=>['vLogin','vNoAdmin','vPanel'].forEach(id=>$('#'+id).classList.toggle('hide',id!==v));
-const TOOLS={preguntar:'Preguntar',paciente:'Habla el paciente',pizarra:'Pizarra',subtitulos:'Subtítulos',secuencia:'Primero → Después',dos:'Pantalla para dos',registro:'Registro',ajustes:'Ajustes'};
+const TOOLS={preguntar:'Preguntar',paciente:'Habla el paciente',pizarra:'Pizarra',subtitulos:'Subtítulos',secuencia:'Primero → Después',dos:'Pantalla para dos',registro:'Registro',ajustes:'Ajustes',llamar:'Llamadas a familiares'};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const back=n=>{const d=new Date(); d.setDate(d.getDate()-n); return ymd(d);};
 

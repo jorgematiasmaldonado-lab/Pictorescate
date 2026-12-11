@@ -11,9 +11,11 @@
 App de comunicación con pictogramas entre rescatistas y pacientes con dificultades para comunicarse. Para el Departamento de Psicología de la Emergencia de Bomberos de Bialet Massé.
 
 ## Avance
-**92 %** · **Fase 3 — Activación por código y estadísticas.**
+**93 %** · **Fase 3 — Activación por código y estadísticas.**
 
 ## Último trabajo hecho
+- Nueva función: el paciente anota el número de un familiar y el rescatista lo llama, le escribe por WhatsApp o le manda un mensaje.
+- El número queda solo en el celular; nunca se envía a internet.
 - La app pide un código por cuartel la primera vez que se abre.
 - Cuenta en forma anónima cuántas veces se abre y qué herramientas se usan.
 - Nunca envía datos de pacientes ni de las conversaciones.
@@ -22,9 +24,8 @@ App de comunicación con pictogramas entre rescatistas y pacientes con dificulta
 
 ## Pendientes
 - [x] Activación por código y estadísticas de uso.
-- [ ] Pegar las reglas de seguridad en la consola de Firebase.
-- [ ] Autorizar el dominio de GitHub Pages en Firebase.
-- [ ] Dar de alta al administrador y crear los primeros códigos.
+- [x] Configurar Firebase: reglas, dominio, administrador y primeros códigos.
+- [x] Llamar a un familiar desde la app.
 - [ ] Mudar la app a Firebase Hosting y poner el repositorio en privado.
 - [ ] Probar en un simulacro con la coordinadora del departamento.
 
