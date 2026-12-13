@@ -5,7 +5,7 @@
 > Primera versión armada por Claude Code a partir del código y los commits. El porcentaje es una estimación: corregilo si no coincide.
 
 **Autor:** Maldonado Jorge Matias
-**Última actualización:** 11/12/2026
+**Última actualización:** 13/12/2026
 
 ## Descripción
 App de comunicación con pictogramas entre rescatistas y pacientes con dificultades para comunicarse. Para el Departamento de Psicología de la Emergencia de Bomberos de Bialet Massé.
@@ -14,15 +14,10 @@ App de comunicación con pictogramas entre rescatistas y pacientes con dificulta
 **93 %** · **Fase 3 — Activación por código y estadísticas.**
 
 ## Último trabajo hecho
-- Protección contra inyección de código: política de seguridad de contenido en la app y en el panel.
-- El código pasó a archivos aparte, app.js y admin.js; las funciones no cambiaron.
-- Nueva función: el paciente anota el número de un familiar y el rescatista lo llama, le escribe por WhatsApp o le manda un mensaje.
-- El número queda solo en el celular; nunca se envía a internet.
-- La app pide un código por cuartel la primera vez que se abre.
-- Cuenta en forma anónima cuántas veces se abre y qué herramientas se usan.
-- Nunca envía datos de pacientes ni de las conversaciones.
-- Panel de administración con códigos, límites por cuartel y gráficos de uso.
-- Reglas de seguridad de Firebase: solo los administradores ven los números.
+- Se sumó el registro anónimo de uso para el Panel JMM: visitas, errores, dispositivo y horario.
+- No guarda datos personales: solo un código al azar por dispositivo.
+- Si no hay internet, la visita no se registra y la app funciona igual.
+- Versión de la app subida para que los celulares tomen el cambio.
 
 ## Pendientes
 - [x] Activación por código y estadísticas de uso.
