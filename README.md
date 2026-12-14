@@ -14,3 +14,8 @@ Proyecto para el Departamento de Psicología de la Emergencia de Bomberos Volunt
 Se publica con GitHub Pages desde la rama `main`. Al subir cambios, aumentar `VERSION` en `sw.js` para que los celulares descarguen la versión nueva.
 
 Desarrollado por Maldonado Jorge Matias · JMM Gestiones & Tecnología
+
+## Licencia
+© 2026 JMM Gestiones & Tecnología. Todos los derechos reservados.
+
+PictoRescate **no es software libre**. Su uso es gratuito para las instituciones que reciben un código de activación, pero está prohibido copiarlo, modificarlo, redistribuirlo o comercializarlo sin autorización escrita. Ver [LICENSE.md](LICENSE.md).

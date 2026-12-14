@@ -14,15 +14,19 @@ App de comunicación con pictogramas entre rescatistas y pacientes con dificulta
 **93 %** · **Fase 3 — Activación por código y estadísticas.**
 
 ## Último trabajo hecho
-- Se sumó el registro anónimo de uso para el Panel JMM: visitas, errores, dispositivo y horario.
-- No guarda datos personales: solo un código al azar por dispositivo.
-- Si no hay internet, la visita no se registra y la app funciona igual.
-- Versión de la app subida para que los celulares tomen el cambio.
+- Licencia de uso propia de JMM Gestiones & Tecnología: uso gratuito, sin copia ni comercialización.
+- La licencia se ve dentro de la app, en Ajustes, y en el archivo LICENSE.md.
+- Al activar con el código se acepta la licencia; los celulares ya activados la aceptan una sola vez.
+- Aviso de derechos reservados en la app, el panel y el código.
+- Se mantuvo el registro anónimo del Panel JMM.
 
 ## Pendientes
 - [x] Activación por código y estadísticas de uso.
 - [x] Configurar Firebase: reglas, dominio, administrador y primeros códigos.
 - [x] Llamar a un familiar desde la app.
+- [x] Licencia de uso y aviso de derechos reservados.
+- [ ] Confirmar con la coordinadora del departamento que la app es de JMM.
+- [ ] Registrar el software en la Dirección Nacional del Derecho de Autor.
 - [ ] Mudar la app a Firebase Hosting y poner el repositorio en privado.
 - [ ] Probar en un simulacro con la coordinadora del departamento.
 

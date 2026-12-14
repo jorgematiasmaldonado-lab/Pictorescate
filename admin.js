@@ -1,4 +1,5 @@
-/* Panel de PictoRescate · JMM Gestiones & Tecnología */
+/* Panel de PictoRescate · © 2026 JMM Gestiones & Tecnología (Maldonado Jorge Matias). Todos los derechos reservados.
+   Prohibida su copia, modificación o comercialización sin autorización. Ver LICENSE.md */
 const FBV='13.5.0';
 const base=`https://www.gstatic.com/firebasejs/${FBV}/`;
 const A=await import(base+'firebase-app.js');
