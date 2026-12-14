@@ -498,15 +498,14 @@ setInterval(flush,120000);
 
 /* ===== Licencia de uso ===== */
 const LIC_V='1.0';
-function showLic(needAccept){ $('#licOk').style.display=needAccept?'block':'none'; $('#licX').style.display=needAccept?'none':''; $('#lic').classList.add('on'); $('#lic').scrollTop=0; }
-$('#gLic').onclick=()=>showLic(false);
-$('#openLic').onclick=()=>showLic(false);
+function showLic(){ $('#lic').classList.add('on'); $('#lic').scrollTop=0; }
+$('#gLic').onclick=()=>showLic();
+$('#openLic').onclick=()=>showLic();
 $('#licX').onclick=()=>$('#lic').classList.remove('on');
-$('#licOk').onclick=()=>{ const a=store.get('pr_act',null); if(a){ a.lic=LIC_V; store.set('pr_act',a); } $('#lic').classList.remove('on'); };
 
 /* ===== Arranque ===== */
 $('#hlogo').src=LOGO.bomb; $('#wlogo').src=LOGO.bomb; $('#dlogo').src=LOGO.jmm; $('#glogo').src=LOGO.bomb;
-if(store.get('pr_act',null)){ showAct(); track('abrir'); setTimeout(flush,3000); if(store.get('pr_act',{}).lic!==LIC_V) showLic(true); }
+if(store.get('pr_act',null)){ showAct(); track('abrir'); setTimeout(flush,3000); }
 else { $('#gate').classList.add('on'); }
 applySettings(); drawBoard(); drawSeq(); drawLog(); drawContacts();
 let rw; window.addEventListener('resize',()=>{ clearTimeout(rw); rw=setTimeout(drawBoard,150); });

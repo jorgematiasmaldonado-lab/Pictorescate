@@ -16,7 +16,7 @@ App de comunicación con pictogramas entre rescatistas y pacientes con dificulta
 ## Último trabajo hecho
 - Licencia de uso propia de JMM Gestiones & Tecnología: uso gratuito, sin copia ni comercialización.
 - La licencia se ve dentro de la app, en Ajustes, y en el archivo LICENSE.md.
-- Al activar con el código se acepta la licencia; los celulares ya activados la aceptan una sola vez.
+- Al activar con el código se acepta la licencia; después se consulta solo desde Ajustes.
 - Aviso de derechos reservados en la app, el panel y el código.
 - Se mantuvo el registro anónimo del Panel JMM.
 
